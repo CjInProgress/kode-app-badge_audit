@@ -41,7 +41,7 @@ A 4-byte UID that starts with `08` is shown as "(random)". ISO/IEC 14443-3 uses 
 
 ## Building
 
-The app pins kode-sdk **v0.1.1** (`main/idf_component.yml`) and builds with ESP-IDF v6.1.
+The app pins kode-sdk **v0.1.6** (`main/idf_component.yml`) and builds with ESP-IDF v6.1.
 
 ```bash
 idf.py build
@@ -53,11 +53,10 @@ Check the internal-RAM budget (catalog rule B8) with the SDK's script:
 <kode-sdk>/tools/check_ram.sh build/badge_audit.elf ram_budget.txt
 ```
 
-`ram_budget.txt` is the template's v0.1.1 budget with two app-specific changes. `lv_global` (LVGL's state, 17,408 bytes, the SDK's own line) is added because the app draws through `kscreen`. The app's own `s_stack` was already listed. The history (8 entries, about 600 bytes) and the scan buffer are small statics. The worker's 8 KB stack is in PSRAM. On the last build, static internal RAM was 265,524 of 368,520 bytes.
+`ram_budget.txt` is the SDK's v0.1.6 budget (`tests/target/ram_budget.txt`) without the radio's lines, with two app-specific changes. `lv_global` (LVGL's state, 17,408 bytes, the SDK's own line) is added because the app draws through `kscreen`. The app's own `s_stack` was already listed. The history (8 entries, about 600 bytes) and the scan buffer are small statics. The worker's 8 KB stack is in PSRAM. On the last build, static internal RAM was 265,524 of 368,520 bytes.
 
-`sdkconfig.defaults` differs from the template in two places:
+`sdkconfig.defaults` differs from the template in one place:
 - It turns on `CONFIG_KODEOS_NFC=y`, which `kode_nfc_*()` needs in order to link.
-- It drops `CONFIG_ESP_HOSTED_ENABLED=n`. From SDK v0.1.1 on, that line comes from kbsp's `sdkconfig.board`, and repeating it is a B5 reject.
 
 ## Installing on the Dot
 

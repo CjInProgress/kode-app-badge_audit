@@ -17,9 +17,11 @@ CONFIG_KODEOS_CONSOLE=y
 # CONFIG_BT_ENABLED=n further down.
 CONFIG_KODEOS_RADIO=n
 
-# CONFIG_ESP_HOSTED_ENABLED=n, which has to come with the radio off (catalog
-# rule B7), arrives from kbsp's sdkconfig.board from SDK v0.1.1 on, and an
-# app may not set a board key again (rule B5).
+# Turning AO_Radio off is not enough to keep esp-hosted out: kdrv depends on
+# esp_wifi_remote, whose presence makes ESP_HOSTED_ENABLED default to y. kbsp's
+# sdkconfig.board says n as well, but the catalog reads this file (rule B7)
+# and lets an app repeat this one board key (rule B5's exceptions).
+CONFIG_ESP_HOSTED_ENABLED=n
 
 # No radio, so no BLE host: the board file turns the NimBLE lines on.
 CONFIG_BT_ENABLED=n

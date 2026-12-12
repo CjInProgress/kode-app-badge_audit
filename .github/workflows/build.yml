@@ -9,6 +9,16 @@ on:
   pull_request:
 
 jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Host tests
+        run: |
+          sh test/run.sh
+          BA_CFLAGS="-fsanitize=address,undefined" sh test/run.sh
+
   build:
     runs-on: ubuntu-latest
     container: espressif/idf:v6.1

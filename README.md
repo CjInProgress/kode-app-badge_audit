@@ -58,6 +58,15 @@ Check the internal-RAM budget (catalog rule B8) with the SDK's script:
 `sdkconfig.defaults` differs from the template in one place:
 - It turns on `CONFIG_KODEOS_NFC=y`, which `kode_nfc_*()` needs in order to link.
 
+Run the host tests, which need only a C compiler:
+
+```bash
+test/run.sh
+BA_CFLAGS="-fsanitize=address,undefined" test/run.sh
+```
+
+They check every model name kode-sdk v0.1.6 gives against the security table, the random-UID check, and the history's repeat counting and ring.
+
 ## Installing on the Dot
 
 With kodeOS on the board, write the image to the app mailbox and let kodeOS adopt it:
@@ -76,6 +85,7 @@ python -m esptool --chip esp32p4 -p /dev/cu.usbmodem101 write-flash 0x1C00000 bu
 | `main/badge_scan.c` | The scan job, run on the worker: `kode_nfc_read_id()` for 0.6 s, then `kode_rfid_read_id()` for 0.4 s. It copies the reader's `kode_error()`, which belongs to the worker's task, unless the error only says no badge came. |
 | `main/badge_class.c` | The security table and the random-UID check. Plain C with no SDK calls, so it can be tested on a host. |
 | `main/badge_log.c` | The session's history: a ring of 8 entries in RAM. |
+| `test/` | Host tests: `run.sh` compiles `badge_class.c` and `badge_log.c` with `cc` and runs the asserts. `test/stub/kode.h` holds the one SDK type the history uses. |
 
 ## Status
 
